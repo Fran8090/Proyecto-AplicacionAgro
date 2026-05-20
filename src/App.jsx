@@ -3,6 +3,8 @@ import { AIPlansPanel } from "./components/AIPlansPanel";
 import { CropEconomicsPanel } from "./components/CropEconomicsPanel";
 import { FieldMap } from "./components/FieldMap";
 import { WeatherSummary } from "./components/WeatherSummary";
+import bannerImage from "./assets/banner-micampo.png";
+import splashBannerImage from "./assets/banner-micampo-logo.png";
 import { computeFieldEconomics, DEFAULT_CROP_PROFILES } from "./services/economics";
 import {
   buildFallbackPlans,
@@ -27,6 +29,7 @@ const MAX_WEATHER_CELLS = 24;
 const DEFAULT_OPENWEATHER_API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY ?? "";
 const DEFAULT_CROP_KEY = "soy";
 const DEFAULT_GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY ?? "";
+const SPLASH_EXIT_DURATION_MS = 900;
 
 function formatMoney(value) {
   return new Intl.NumberFormat("es-AR", {
@@ -34,6 +37,19 @@ function formatMoney(value) {
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(value ?? 0);
+}
+
+function formatShortDate(value) {
+  if (!value) {
+    return "--";
+  }
+
+  return new Date(value).toLocaleString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function getInitialFields() {
@@ -58,6 +74,7 @@ function App() {
   const [activeSideTab, setActiveSideTab] = useState("climate");
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [isFieldMenuOpen, setIsFieldMenuOpen] = useState(false);
+  const [splashStage, setSplashStage] = useState("visible");
   const [cropProfiles, setCropProfiles] = useState(getInitialCropProfiles);
   const [weatherApiKey, setWeatherApiKey] = useState(
     () => window.localStorage.getItem(WEATHER_KEY_STORAGE_KEY) ?? DEFAULT_OPENWEATHER_API_KEY,
@@ -455,6 +472,17 @@ function App() {
     }));
   }
 
+  function handleDismissSplash() {
+    if (splashStage !== "visible") {
+      return;
+    }
+
+    setSplashStage("exiting");
+    window.setTimeout(() => {
+      setSplashStage("hidden");
+    }, SPLASH_EXIT_DURATION_MS);
+  }
+
   async function handleGeneratePlans() {
     if (!selectedField || !weatherState.averages) {
       return;
@@ -500,94 +528,151 @@ function App() {
   }
 
   const draftMetrics = useMemo(() => computeFieldMetrics(draftCoordinates), [draftCoordinates]);
+  const assignedCoveragePercent = selectedField
+    ? (fieldEconomics.totals.assignedHectares / Math.max(selectedField.hectares, 0.0001)) * 100
+    : 0;
+  const activeClimateCondition = weatherState.averages
+    ? selectedWeatherView === "current"
+      ? `${Math.round(weatherState.averages.currentTemperature ?? 0)} C`
+      : `${Math.round(weatherState.averages.temperature ?? 0)} C`
+    : "--";
+  const planStatusLabel = plansState.loading
+    ? "Analizando"
+    : plansState.plans.length > 0
+      ? `${plansState.plans.length} planes`
+      : "Sin planes";
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand-block">
-          <p className="eyebrow">MiCampo</p>
-          <h1>Mapa primero, decisiones rapido</h1>
-          <p className="lede">
-            Dibuja lotes, asigna cultivos por hectarea y revisa clima y rentabilidad sin perder de vista el mapa.
-          </p>
+    <>
+      {splashStage !== "hidden" ? (
+        <div
+          className={`splash-screen ${splashStage === "exiting" ? "is-exiting" : ""}`}
+          role="button"
+          tabIndex={0}
+          onClick={handleDismissSplash}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              handleDismissSplash();
+            }
+          }}
+          style={{ "--splash-banner": `url(${splashBannerImage})` }}
+        >
+          <div className="splash-screen__content">
+            <p className="splash-screen__copy">
+              Clima, lotes y rentabilidad en una sola experiencia visual.
+            </p>
+            <span className="splash-screen__hint">Haz click para entrar</span>
+          </div>
         </div>
+      ) : null}
 
-        <div className="metric-ribbon">
-          <article className="hero-metric">
-            <span>Campos</span>
-            <strong>{fields.length}</strong>
-          </article>
-          <article className="hero-metric hero-metric-menu">
-            <span>Campo activo</span>
-            <button className="metric-trigger" type="button" onClick={() => setIsFieldMenuOpen((current) => !current)}>
-              {selectedField?.name ?? "Sin seleccionar"}
-            </button>
-            {isFieldMenuOpen ? (
-              <div className="floating-menu">
-                {fields.length === 0 ? (
-                  <div className="floating-menu-empty">No hay lotes guardados.</div>
-                ) : (
-                  fields.map((field) => (
-                    <div key={field.id} className="floating-menu-row">
-                      <button className="floating-menu-select" type="button" onClick={() => handleSelectField(field.id)}>
-                        <strong>{field.name}</strong>
-                        <span>{field.hectares.toFixed(2)} ha</span>
-                      </button>
-                      <button className="floating-menu-delete" type="button" onClick={() => handleDeleteField(field.id)}>
-                        Eliminar
-                      </button>
-                    </div>
-                  ))
-                )}
+      <div className={`app-shell ${splashStage !== "hidden" ? "app-shell--behind-splash" : "app-shell--ready"}`}>
+      <header className="app-header">
+        <div className="brand-block" style={{ "--brand-banner": `url(${bannerImage})` }}>
+          <div className="brand-header-row">
+            <div className="brand-inline">
+              <div className="brand-copy">
+                <p className="eyebrow">MiCampo Workspace</p>
+                <h1>Una consola visual para gestionar clima, cultivo y rentabilidad en un mismo lugar.</h1>
+                <p className="lede">
+                  El mapa lidera la experiencia y el analisis acompana con contexto, decisiones y planes accionables.
+                </p>
               </div>
-            ) : null}
-          </article>
-          <article className="hero-metric">
-            <span>Rentabilidad total</span>
-            <strong>{selectedField ? `${fieldEconomics.totals.profitabilityPercent.toFixed(1)} %` : "--"}</strong>
-          </article>
-          <article className="hero-metric">
-            <span>Ganancia estimada</span>
-            <strong>{selectedField ? formatMoney(fieldEconomics.totals.profit) : "--"}</strong>
-          </article>
+            </div>
+
+            <div className="header-tools">
+              <div className="header-actions">
+                <button className="gear-button" type="button" onClick={() => setIsConfigOpen((current) => !current)} aria-label="Abrir ajustes">
+                  <span aria-hidden="true">⚙</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="metric-ribbon">
+            <article className="hero-metric">
+              <span>Lotes cargados</span>
+              <strong>{fields.length}</strong>
+            </article>
+            <article className="hero-metric">
+              <span>Clima activo</span>
+              <strong>{activeClimateCondition}</strong>
+            </article>
+            <article className="hero-metric">
+              <span>Superficie asignada</span>
+              <strong>{selectedField ? `${assignedCoveragePercent.toFixed(0)} %` : "--"}</strong>
+            </article>
+            <article className="hero-metric">
+              <span>Planes IA</span>
+              <strong>{planStatusLabel}</strong>
+            </article>
+          </div>
         </div>
 
-        <div className="settings-corner">
-          <button className="gear-button" type="button" onClick={() => setIsConfigOpen((current) => !current)}>
-            ⚙
-          </button>
-          {isConfigOpen ? (
-            <div className="settings-panel">
-              <p className="section-tag">Ajustes</p>
-              <label className="input-stack">
-                <span className="field-label">API key OpenWeather</span>
-                <input
-                  id="api-key"
-                  className="text-input"
-                  type="password"
-                  placeholder="Pega tu API key"
-                  value={weatherApiKey}
-                  onChange={(event) => setWeatherApiKey(event.target.value)}
-                />
-              </label>
-              <label className="input-stack">
-                <span className="field-label">API key Gemini</span>
-                <input
-                  className="text-input"
-                  type="password"
-                  placeholder="Pega tu API key de Gemini"
-                  value={geminiApiKey}
-                  onChange={(event) => setGeminiApiKey(event.target.value)}
-                />
-              </label>
-              <p className="helper-text">Se guarda localmente y solo se usa para consultar el clima.</p>
+        {isConfigOpen ? (
+          <div className="settings-panel settings-dock">
+            <div className="settings-header">
+              <div>
+                <p className="section-tag">Ajustes</p>
+                <h2>Claves y servicios</h2>
+              </div>
             </div>
-          ) : null}
-        </div>
+
+            <label className="input-stack">
+              <span className="field-label">API key OpenWeather</span>
+              <input
+                id="api-key"
+                className="text-input"
+                type="password"
+                placeholder="Pega tu API key"
+                value={weatherApiKey}
+                onChange={(event) => setWeatherApiKey(event.target.value)}
+              />
+            </label>
+            <label className="input-stack">
+              <span className="field-label">API key Gemini</span>
+              <input
+                className="text-input"
+                type="password"
+                placeholder="Pega tu API key de Gemini"
+                value={geminiApiKey}
+                onChange={(event) => setGeminiApiKey(event.target.value)}
+              />
+            </label>
+
+            <div className="settings-meta">
+              <span>OpenWeather: {weatherApiKey ? "configurada" : "pendiente"}</span>
+              <span>Gemini: {geminiApiKey ? "configurada" : "pendiente"}</span>
+              <span>Persistencia: localStorage</span>
+            </div>
+            <p className="helper-text">Las claves se guardan localmente en este navegador y pueden cambiarse cuando quieras.</p>
+          </div>
+        ) : null}
       </header>
 
       <div className="workspace-grid">
         <main className="workspace-main">
+          <section className="overview-strip">
+            <article className="overview-card emphasis">
+              <span className="overview-label">Rentabilidad estimada</span>
+              <strong>{selectedField ? formatMoney(fieldEconomics.totals.profit) : "--"}</strong>
+              <p>{selectedField ? `${fieldEconomics.totals.profitabilityPercent.toFixed(1)} % de margen total` : "Selecciona un lote para ver el potencial economico."}</p>
+            </article>
+
+            <article className="overview-card">
+              <span className="overview-label">Cobertura del lote</span>
+              <strong>{selectedField ? `${fieldEconomics.totals.assignedHectares.toFixed(2)} ha` : "--"}</strong>
+              <p>{selectedField ? `${fieldEconomics.totals.assignedCells} celdas con cultivo asignado` : "Todavia no hay celdas activas."}</p>
+            </article>
+
+            <article className="overview-card">
+              <span className="overview-label">Ultima actualizacion</span>
+              <strong>{formatShortDate(weatherState.lastUpdated)}</strong>
+              <p>{weatherState.loading ? "Consultando clima por celda..." : weatherState.notice || "Datos sincronizados con el analisis actual."}</p>
+            </article>
+          </section>
+
           <FieldMap
             draftCoordinates={draftCoordinates}
             draftName={draftName}
@@ -612,69 +697,126 @@ function App() {
         </main>
 
         <aside className="side-panel">
-          <div className="tab-switcher">
-            <button
-              className={`tab-button ${activeSideTab === "climate" ? "active" : ""}`}
-              type="button"
-              onClick={() => setActiveSideTab("climate")}
-            >
-              Clima
-            </button>
-            <button
-              className={`tab-button ${activeSideTab === "economics" ? "active" : ""}`}
-              type="button"
-              onClick={() => setActiveSideTab("economics")}
-            >
-              Economico
-            </button>
-            <button
-              className={`tab-button ${activeSideTab === "plans" ? "active" : ""}`}
-              type="button"
-              onClick={() => setActiveSideTab("plans")}
-            >
-              Planes
-            </button>
+          <div className="side-panel-surface">
+            <div className="side-panel-head">
+              <div className="side-panel-selector">
+                <p className="section-tag">Workspace lateral</p>
+                <button
+                  className="side-panel-field-trigger"
+                  type="button"
+                  onClick={() => setIsFieldMenuOpen((current) => !current)}
+                >
+                  <span>{selectedField?.name ?? "Selecciona un lote"}</span>
+                  <strong>{selectedField ? `${selectedField.hectares.toFixed(2)} ha · ${selectedFieldGrid.length} celdas` : "Abrir lotes guardados"}</strong>
+                </button>
+                {isFieldMenuOpen ? (
+                  <div className="floating-menu side-panel-menu">
+                    {fields.length === 0 ? (
+                      <div className="floating-menu-empty">No hay lotes guardados.</div>
+                    ) : (
+                      fields.map((field) => (
+                        <div key={field.id} className="floating-menu-row">
+                          <button className="floating-menu-select" type="button" onClick={() => handleSelectField(field.id)}>
+                            <strong>{field.name}</strong>
+                            <span>{field.hectares.toFixed(2)} ha</span>
+                          </button>
+                          <button className="floating-menu-delete" type="button" onClick={() => handleDeleteField(field.id)}>
+                            Eliminar
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                ) : null}
+                <p className="inspector-copy">
+                  Clima, economia y planes viven en un solo flujo para que el mapa no pierda protagonismo.
+                </p>
+              </div>
+              <span className="side-panel-badge">{selectedField ? `${selectedField.hectares.toFixed(2)} ha` : "Sin lote"}</span>
+            </div>
+
+            <div className="tab-switcher">
+              <button
+                className={`tab-button ${activeSideTab === "climate" ? "active" : ""}`}
+                type="button"
+                onClick={() => setActiveSideTab("climate")}
+              >
+                Clima
+              </button>
+              <button
+                className={`tab-button ${activeSideTab === "economics" ? "active" : ""}`}
+                type="button"
+                onClick={() => setActiveSideTab("economics")}
+              >
+                Economico
+              </button>
+              <button
+                className={`tab-button ${activeSideTab === "plans" ? "active" : ""}`}
+                type="button"
+                onClick={() => setActiveSideTab("plans")}
+              >
+                Planes
+              </button>
+            </div>
+
+            <div className="inspector-highlights">
+              <div className="inspector-pill">
+                <span>Clima</span>
+                <strong>{weatherState.cells.length} celdas</strong>
+              </div>
+              <div className="inspector-pill">
+                <span>Economia</span>
+                <strong>{selectedField ? formatMoney(fieldEconomics.totals.revenue) : "--"}</strong>
+              </div>
+              <div className="inspector-pill">
+                <span>IA</span>
+                <strong>{planStatusLabel}</strong>
+              </div>
+            </div>
+
+            <div className="side-panel-body">
+              {activeSideTab === "climate" ? (
+                <WeatherSummary
+                  selectedField={selectedField}
+                  weatherState={weatherState}
+                  selectedVariable={selectedVariable}
+                  selectedWeatherView={selectedWeatherView}
+                  onVariableChange={setSelectedVariable}
+                  onWeatherViewChange={setSelectedWeatherView}
+                  onRefresh={handleRefreshWeather}
+                />
+              ) : null}
+
+              {activeSideTab === "economics" ? (
+                <CropEconomicsPanel
+                  selectedField={selectedField}
+                  selectedCellIds={selectedCellIds}
+                  cropProfiles={cropProfiles}
+                  selectedCropKey={selectedCropKey}
+                  onSelectedCropKeyChange={setSelectedCropKey}
+                  onProfileChange={handleProfileChange}
+                  onApplyToSelected={handleApplyCropToSelected}
+                  onApplyToAll={handleApplyCropToAll}
+                  onClearSelectedAssignments={handleClearSelectedAssignments}
+                  fieldEconomics={fieldEconomics}
+                />
+              ) : null}
+
+              {activeSideTab === "plans" ? (
+                <AIPlansPanel
+                  selectedField={selectedField}
+                  userInputs={planInputs}
+                  onUserInputsChange={handlePlanInputChange}
+                  onGeneratePlans={handleGeneratePlans}
+                  plansState={plansState}
+                />
+              ) : null}
+            </div>
           </div>
-
-          {activeSideTab === "climate" ? (
-            <WeatherSummary
-              selectedField={selectedField}
-              weatherState={weatherState}
-              selectedVariable={selectedVariable}
-              selectedWeatherView={selectedWeatherView}
-              onVariableChange={setSelectedVariable}
-              onWeatherViewChange={setSelectedWeatherView}
-              onRefresh={handleRefreshWeather}
-            />
-          ) : null}
-
-          {activeSideTab === "economics" ? (
-            <CropEconomicsPanel
-              selectedField={selectedField}
-              selectedCellIds={selectedCellIds}
-              cropProfiles={cropProfiles}
-              selectedCropKey={selectedCropKey}
-              onSelectedCropKeyChange={setSelectedCropKey}
-              onProfileChange={handleProfileChange}
-              onApplyToSelected={handleApplyCropToSelected}
-              onApplyToAll={handleApplyCropToAll}
-              onClearSelectedAssignments={handleClearSelectedAssignments}
-              fieldEconomics={fieldEconomics}
-            />
-          ) : null}
-
-          {activeSideTab === "plans" ? (
-            <AIPlansPanel
-              selectedField={selectedField}
-              userInputs={planInputs}
-              onUserInputsChange={handlePlanInputChange}
-              onGeneratePlans={handleGeneratePlans}
-              plansState={plansState}
-            />
-          ) : null}
         </aside>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

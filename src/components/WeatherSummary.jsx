@@ -41,13 +41,19 @@ export function WeatherSummary({
   const primaryTemperature = isCurrentView ? weatherState.averages?.currentTemperature : weatherState.averages?.temperature;
   const primaryHumidity = isCurrentView ? weatherState.averages?.currentHumidity : weatherState.averages?.humidity;
   const primaryRain = isCurrentView ? weatherState.averages?.currentRain : weatherState.averages?.recentRainMm;
+  const resolvedCondition = resolveCondition({
+    ...weatherState.averages,
+    temperature: primaryTemperature,
+    humidity: primaryHumidity,
+    recentRainMm: primaryRain,
+  });
 
   return (
     <section className="panel panel-priority">
       <div className="panel-header">
         <div>
-          <p className="section-tag">Analisis</p>
-          <h2>Resumen climatico</h2>
+          <p className="section-tag">Clima</p>
+          <h2>Lectura ambiental del lote</h2>
         </div>
       </div>
 
@@ -57,55 +63,69 @@ export function WeatherSummary({
         </div>
       ) : (
         <>
-          <div className="selector-row">
-            <select className="select-input" value={selectedVariable} onChange={(event) => onVariableChange(event.target.value)}>
-              {VARIABLE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <select className="select-input" value={selectedWeatherView} onChange={(event) => onWeatherViewChange(event.target.value)}>
-              <option value="current">Presente</option>
-              <option value="blended">Historico + presente</option>
-            </select>
+          <div className="feature-hero climate-hero">
+            <div>
+              <span className="feature-kicker">{isCurrentView ? "Ultima medicion" : "Modelo integrado"}</span>
+              <strong>{formatValue(primaryTemperature, "C")}</strong>
+              <p>{resolvedCondition}</p>
+            </div>
+            <div className="feature-hero-meta">
+              <span>Humedad {formatValue(primaryHumidity, "%", 0)}</span>
+              <span>Lluvia {formatValue(primaryRain, "mm")}</span>
+            </div>
           </div>
 
-          <div className="selector-row">
-            <button className="primary-button secondary" type="button" onClick={onRefresh} disabled={weatherState.loading}>
-              {weatherState.loading ? "Cargando..." : "Refrescar"}
-            </button>
+          <div className="control-surface">
+            <div className="selector-row">
+              <label className="input-stack">
+                <span className="field-label">Variable en mapa</span>
+                <select className="select-input" value={selectedVariable} onChange={(event) => onVariableChange(event.target.value)}>
+                  {VARIABLE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="input-stack">
+                <span className="field-label">Fuente visual</span>
+                <select className="select-input" value={selectedWeatherView} onChange={(event) => onWeatherViewChange(event.target.value)}>
+                  <option value="current">Presente</option>
+                  <option value="blended">Historico + presente</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="button-row">
+              <button className="primary-button secondary" type="button" onClick={onRefresh} disabled={weatherState.loading}>
+                {weatherState.loading ? "Actualizando..." : "Refrescar clima"}
+              </button>
+            </div>
           </div>
 
           <div className="summary-grid">
-            <div className="summary-card">
+            <div className="summary-card accent-card">
               <span>{isCurrentView ? "Temperatura actual" : "Temperatura integrada"}</span>
               <strong>{formatValue(primaryTemperature, "C")}</strong>
             </div>
-            <div className="summary-card">
+            <div className="summary-card accent-card">
               <span>{isCurrentView ? "Humedad actual" : "Humedad integrada"}</span>
               <strong>{formatValue(primaryHumidity, "%", 0)}</strong>
             </div>
-            <div className="summary-card">
+            <div className="summary-card accent-card">
               <span>{isCurrentView ? "Lluvia actual" : "Lluvia reciente"}</span>
               <strong>{formatValue(primaryRain, "mm")}</strong>
             </div>
-            <div className="summary-card">
+            <div className="summary-card accent-card">
               <span>Condicion general</span>
-              <strong>
-                {resolveCondition({
-                  ...weatherState.averages,
-                  temperature: primaryTemperature,
-                  humidity: primaryHumidity,
-                  recentRainMm: primaryRain,
-                })}
-              </strong>
+              <strong>{resolvedCondition}</strong>
             </div>
           </div>
 
           <details className="accordion-panel" open>
             <summary>
-              Mas metricas del clima
+              Diagnostico ampliado
               <span>Presente + historico cercano</span>
             </summary>
             <div className="cell-list">
@@ -146,8 +166,7 @@ export function WeatherSummary({
             <span>Superficie: {selectedField.hectares.toFixed(2)} ha</span>
             <span>Celdas analizadas: {weatherState.cells.length}</span>
             <span>
-              Progreso:{" "}
-              {weatherState.progress ? `${weatherState.progress.completed}/${weatherState.progress.total}` : "Completo"}
+              Progreso: {weatherState.progress ? `${weatherState.progress.completed}/${weatherState.progress.total}` : "Completo"}
             </span>
             <span>Actualizacion: {weatherState.lastUpdated ? new Date(weatherState.lastUpdated).toLocaleString() : "--"}</span>
           </div>

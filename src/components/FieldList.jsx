@@ -11,8 +11,8 @@ export function FieldList({ fields, selectedFieldId, onDeleteField, onSelectFiel
 
       {fields.length === 0 ? (
         <div className="empty-state">
-          <p>Todavía no hay campos guardados.</p>
-          <span>Dibujá un polígono en el mapa y completá el nombre para crear el primero.</span>
+          <p>Todavia no hay campos guardados.</p>
+          <span>Dibuja un poligono en el mapa y completa el nombre para crear el primero.</span>
         </div>
       ) : (
         <div className="field-list">
