@@ -3,7 +3,7 @@ export function FieldList({ fields, selectedFieldId, onDeleteField, onSelectFiel
     <section className="panel">
       <div className="panel-header">
         <div>
-          <p className="section-tag">Campos</p>
+          <p className="section-tag">🌾 Campos</p>
           <h2>Lotes guardados</h2>
         </div>
         <span className="counter">{fields.length}</span>
@@ -12,7 +12,7 @@ export function FieldList({ fields, selectedFieldId, onDeleteField, onSelectFiel
       {fields.length === 0 ? (
         <div className="empty-state">
           <p>Todavia no hay campos guardados.</p>
-          <span>Dibuja un poligono en el mapa y completa el nombre para crear el primero.</span>
+          <span>Dibuja un polígono en el mapa y completá el nombre para crear el primero.</span>
         </div>
       ) : (
         <div className="field-list">
@@ -20,21 +20,24 @@ export function FieldList({ fields, selectedFieldId, onDeleteField, onSelectFiel
             <article
               key={field.id}
               className={`field-card ${field.id === selectedFieldId ? "selected" : ""}`}
-              onClick={() => onSelectField(field.id)}
             >
-              <div>
-                <h3>{field.name}</h3>
-                <p>{field.hectares.toFixed(2)} ha</p>
-              </div>
               <button
-                className="ghost-button"
+                className="field-card__select-btn"
+                type="button"
+                onClick={() => onSelectField(field.id)}
+              >
+                <h3>📍 {field.name}</h3>
+                <p>{field.hectares.toFixed(2)} ha</p>
+              </button>
+              <button
+                className="ghost-button field-card__delete-btn"
                 type="button"
                 onClick={(event) => {
                   event.stopPropagation();
                   onDeleteField(field.id);
                 }}
               >
-                Eliminar
+                🗑️ Borrar Campo
               </button>
             </article>
           ))}
@@ -43,3 +46,4 @@ export function FieldList({ fields, selectedFieldId, onDeleteField, onSelectFiel
     </section>
   );
 }
+

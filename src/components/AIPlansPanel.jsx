@@ -117,7 +117,7 @@ export function AIPlansPanel({
 
             <div className="button-row">
               <button className="primary-button" type="button" onClick={onGeneratePlans} disabled={plansState.loading}>
-                {plansState.loading ? "Generando planes..." : "Generar planes"}
+                {plansState.loading ? "⏳ Generando planes..." : "🤖 Generar planes"}
               </button>
             </div>
           </div>
@@ -128,7 +128,7 @@ export function AIPlansPanel({
           {currentPlan ? (
             <div className="plan-carousel">
               <button className="carousel-button" type="button" onClick={handlePreviousPlan} aria-label="Plan anterior">
-                {"<"}
+                ◄ Ant.
               </button>
 
               <article className={`plan-card ${currentPlan.color}`}>
@@ -174,7 +174,7 @@ export function AIPlansPanel({
               </article>
 
               <button className="carousel-button" type="button" onClick={handleNextPlan} aria-label="Plan siguiente">
-                {">"}
+                Sig. ►
               </button>
             </div>
           ) : (

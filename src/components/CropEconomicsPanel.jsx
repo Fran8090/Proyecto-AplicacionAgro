@@ -76,6 +76,7 @@ export function CropEconomicsPanel({
                     type="number"
                     min="0"
                     step="0.01"
+                    inputMode="decimal"
                     value={activeProfile.seedCostPerHa}
                     onChange={(event) => onProfileChange(selectedCropKey, "seedCostPerHa", event.target.value)}
                   />
@@ -87,6 +88,7 @@ export function CropEconomicsPanel({
                     type="number"
                     min="0"
                     step="0.01"
+                    inputMode="decimal"
                     value={activeProfile.operatingCostPerHa}
                     onChange={(event) => onProfileChange(selectedCropKey, "operatingCostPerHa", event.target.value)}
                   />
@@ -98,6 +100,7 @@ export function CropEconomicsPanel({
                     type="number"
                     min="0"
                     step="0.01"
+                    inputMode="decimal"
                     value={activeProfile.expectedYieldTnHa}
                     onChange={(event) => onProfileChange(selectedCropKey, "expectedYieldTnHa", event.target.value)}
                   />
@@ -109,6 +112,7 @@ export function CropEconomicsPanel({
                     type="number"
                     min="0"
                     step="0.01"
+                    inputMode="decimal"
                     value={activeProfile.cropPricePerTon}
                     onChange={(event) => onProfileChange(selectedCropKey, "cropPricePerTon", event.target.value)}
                   />
@@ -124,10 +128,10 @@ export function CropEconomicsPanel({
 
               <div className="button-row">
                 <button className="primary-button" type="button" onClick={onApplyToSelected} disabled={selectedCellIds.length === 0}>
-                  Aplicar a seleccion
+                  ✅ Aplicar a selección
                 </button>
                 <button className="primary-button secondary" type="button" onClick={onApplyToAll}>
-                  Aplicar a todo el campo
+                  🌿 Aplicar a todo el campo
                 </button>
                 <button
                   className="ghost-button"
@@ -135,7 +139,7 @@ export function CropEconomicsPanel({
                   onClick={onClearSelectedAssignments}
                   disabled={selectedCellIds.length === 0}
                 >
-                  Quitar cultivo
+                  🚫 Quitar cultivo
                 </button>
               </div>
             </div>

@@ -62,6 +62,7 @@ function getInitialCropProfiles() {
 
 function App() {
   const [fields, setFields] = useState(getInitialFields);
+  const [sunMode, setSunMode] = useState(() => window.localStorage.getItem("sunMode") === "true");
   const [selectedFieldId, setSelectedFieldId] = useState(() => getInitialFields()[0]?.id ?? null);
   const [draftName, setDraftName] = useState("");
   const [draftCoordinates, setDraftCoordinates] = useState([]);
@@ -123,6 +124,10 @@ function App() {
   useEffect(() => {
     window.localStorage.setItem(GEMINI_KEY_STORAGE_KEY, geminiApiKey);
   }, [geminiApiKey]);
+
+  useEffect(() => {
+    window.localStorage.setItem("sunMode", sunMode ? "true" : "false");
+  }, [sunMode]);
 
   useEffect(() => {
     setSelectedCellIds([]);
@@ -562,12 +567,14 @@ function App() {
             <p className="splash-screen__copy">
               Clima, lotes y rentabilidad en una sola experiencia visual.
             </p>
-            <span className="splash-screen__hint">Haz click para entrar</span>
+            <span className="splash-screen__hint">👆 Tocar para entrar</span>
           </div>
         </div>
       ) : null}
 
-      <div className={`app-shell ${splashStage !== "hidden" ? "app-shell--behind-splash" : "app-shell--ready"}`}>
+      <div className={`app-shell ${splashStage !== "hidden" ? "app-shell--behind-splash" : "app-shell--ready"} ${sunMode ? "sun-mode" : ""}`}>
+
+      {/* HEADER: compacto en tableta, completo en desktop */}
       <header className="app-header">
         <div className="brand-block" style={{ "--brand-banner": `url(${bannerImage})` }}>
           <div className="brand-header-row">
@@ -583,8 +590,18 @@ function App() {
 
             <div className="header-tools">
               <div className="header-actions">
+                <button
+                  className={`sun-mode-button ${sunMode ? "active" : ""}`}
+                  type="button"
+                  onClick={() => setSunMode((current) => !current)}
+                  aria-label="Alternar Modo Campo"
+                >
+                  <span>{sunMode ? "☀️" : "🌤️"}</span>
+                  <span className="sun-mode-button__label">{sunMode ? "Modo Campo: ON" : "Modo Campo"}</span>
+                </button>
                 <button className="gear-button" type="button" onClick={() => setIsConfigOpen((current) => !current)} aria-label="Abrir ajustes">
                   <span aria-hidden="true">⚙</span>
+                  <span className="gear-button__label">Ajustes</span>
                 </button>
               </div>
             </div>
@@ -614,9 +631,12 @@ function App() {
           <div className="settings-panel settings-dock">
             <div className="settings-header">
               <div>
-                <p className="section-tag">Ajustes</p>
+                <p className="section-tag">⚙ Ajustes</p>
                 <h2>Claves y servicios</h2>
               </div>
+              <button className="settings-close-btn" type="button" onClick={() => setIsConfigOpen(false)}>
+                ✕ Cerrar
+              </button>
             </div>
 
             <label className="input-stack">
@@ -642,8 +662,8 @@ function App() {
             </label>
 
             <div className="settings-meta">
-              <span>OpenWeather: {weatherApiKey ? "configurada" : "pendiente"}</span>
-              <span>Gemini: {geminiApiKey ? "configurada" : "pendiente"}</span>
+              <span>OpenWeather: {weatherApiKey ? "✅ configurada" : "⏳ pendiente"}</span>
+              <span>Gemini: {geminiApiKey ? "✅ configurada" : "⏳ pendiente"}</span>
               <span>Persistencia: localStorage</span>
             </div>
             <p className="helper-text">Las claves se guardan localmente en este navegador y pueden cambiarse cuando quieras.</p>
@@ -674,6 +694,7 @@ function App() {
           </section>
 
           <FieldMap
+            sunMode={sunMode}
             draftCoordinates={draftCoordinates}
             draftName={draftName}
             draftMetrics={draftMetrics}
@@ -700,76 +721,74 @@ function App() {
           <div className="side-panel-surface">
             <div className="side-panel-head">
               <div className="side-panel-selector">
-                <p className="section-tag">Workspace lateral</p>
+                <p className="section-tag">🌾 Lote activo</p>
                 <button
                   className="side-panel-field-trigger"
                   type="button"
                   onClick={() => setIsFieldMenuOpen((current) => !current)}
                 >
                   <span>{selectedField?.name ?? "Selecciona un lote"}</span>
-                  <strong>{selectedField ? `${selectedField.hectares.toFixed(2)} ha · ${selectedFieldGrid.length} celdas` : "Abrir lotes guardados"}</strong>
+                  <strong>{selectedField ? `${selectedField.hectares.toFixed(2)} ha · ${selectedFieldGrid.length} celdas` : "Tocar para abrir lotes guardados"}</strong>
                 </button>
                 {isFieldMenuOpen ? (
                   <div className="floating-menu side-panel-menu">
                     {fields.length === 0 ? (
-                      <div className="floating-menu-empty">No hay lotes guardados.</div>
+                      <div className="floating-menu-empty">No hay lotes guardados aún.</div>
                     ) : (
                       fields.map((field) => (
                         <div key={field.id} className="floating-menu-row">
                           <button className="floating-menu-select" type="button" onClick={() => handleSelectField(field.id)}>
-                            <strong>{field.name}</strong>
+                            <strong>📍 {field.name}</strong>
                             <span>{field.hectares.toFixed(2)} ha</span>
                           </button>
                           <button className="floating-menu-delete" type="button" onClick={() => handleDeleteField(field.id)}>
-                            Eliminar
+                            🗑️ Borrar
                           </button>
                         </div>
                       ))
                     )}
                   </div>
                 ) : null}
-                <p className="inspector-copy">
-                  Clima, economia y planes viven en un solo flujo para que el mapa no pierda protagonismo.
-                </p>
               </div>
               <span className="side-panel-badge">{selectedField ? `${selectedField.hectares.toFixed(2)} ha` : "Sin lote"}</span>
             </div>
 
-            <div className="tab-switcher">
+            {/* Pestañas de navegación — en tableta se convierten en barra inferior */}
+            <div className="tab-switcher tablet-nav-tabs">
               <button
                 className={`tab-button ${activeSideTab === "climate" ? "active" : ""}`}
                 type="button"
                 onClick={() => setActiveSideTab("climate")}
               >
-                Clima
+                🌤️ Clima
               </button>
               <button
                 className={`tab-button ${activeSideTab === "economics" ? "active" : ""}`}
                 type="button"
                 onClick={() => setActiveSideTab("economics")}
               >
-                Economico
+                💰 Economía
               </button>
               <button
                 className={`tab-button ${activeSideTab === "plans" ? "active" : ""}`}
                 type="button"
                 onClick={() => setActiveSideTab("plans")}
               >
-                Planes
+                🤖 Planes IA
               </button>
             </div>
 
             <div className="inspector-highlights">
               <div className="inspector-pill">
-                <span>Clima</span>
+                <span>🌡️ Clima</span>
                 <strong>{weatherState.cells.length} celdas</strong>
               </div>
               <div className="inspector-pill">
-                <span>Economia</span>
+                <span>💵 Ingreso</span>
                 <strong>{selectedField ? formatMoney(fieldEconomics.totals.revenue) : "--"}</strong>
               </div>
               <div className="inspector-pill">
-                <span>IA</span>
+                <span>🤖 IA</span>
                 <strong>{planStatusLabel}</strong>
               </div>
             </div>
@@ -821,3 +840,4 @@ function App() {
 }
 
 export default App;
+

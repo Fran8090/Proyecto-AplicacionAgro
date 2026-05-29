@@ -99,7 +99,7 @@ export function WeatherSummary({
 
             <div className="button-row">
               <button className="primary-button secondary" type="button" onClick={onRefresh} disabled={weatherState.loading}>
-                {weatherState.loading ? "Actualizando..." : "Refrescar clima"}
+                {weatherState.loading ? "⏳ Actualizando..." : "🔄 Refrescar clima"}
               </button>
             </div>
           </div>
@@ -125,37 +125,37 @@ export function WeatherSummary({
 
           <details className="accordion-panel" open>
             <summary>
-              Diagnostico ampliado
-              <span>Presente + historico cercano</span>
+              🌡️ Diagnóstico ampliado
+              <span>Presente + histórico cercano</span>
             </summary>
             <div className="cell-list">
-              <div className="summary-grid">
+              <div className="summary-grid diagnostico-grid">
                 <div className="summary-card">
-                  <span>Temperatura actual promedio</span>
+                  <span>🌡️ Temperatura actual</span>
                   <strong>{formatValue(weatherState.averages?.currentTemperature, "C")}</strong>
                 </div>
                 <div className="summary-card">
-                  <span>Humedad actual promedio</span>
+                  <span>💧 Humedad actual</span>
                   <strong>{formatValue(weatherState.averages?.currentHumidity, "%", 0)}</strong>
                 </div>
                 <div className="summary-card">
-                  <span>Lluvia actual promedio</span>
+                  <span>🌧️ Lluvia actual</span>
                   <strong>{formatValue(weatherState.averages?.currentRain, "mm")}</strong>
                 </div>
                 <div className="summary-card">
-                  <span>Sensacion termica</span>
+                  <span>🌬️ Sensación térmica</span>
                   <strong>{formatValue(weatherState.averages?.feelsLike, "C")}</strong>
                 </div>
                 <div className="summary-card">
-                  <span>Viento promedio</span>
+                  <span>💨 Viento promedio</span>
                   <strong>{formatValue(weatherState.averages?.windSpeed, "m/s")}</strong>
                 </div>
                 <div className="summary-card">
-                  <span>Presion promedio</span>
+                  <span>📊 Presión promedio</span>
                   <strong>{formatValue(weatherState.averages?.pressure, "hPa", 0)}</strong>
                 </div>
                 <div className="summary-card">
-                  <span>Nubosidad promedio</span>
+                  <span>☁️ Nubosidad promedio</span>
                   <strong>{formatValue(weatherState.averages?.cloudiness, "%", 0)}</strong>
                 </div>
               </div>
