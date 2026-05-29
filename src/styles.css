@@ -2751,5 +2751,601 @@ button {
   border-color: #000000 !important;
 }
 
+/* ============================================================
+   MOBILE RESPONSIVE — UX RURAL (max-width: 767px)
+   Reglas: touch targets ≥64px, navegación fija inferior,
+   ocultamiento de secciones inactivas, tipografía masiva
+   ============================================================ */
+
+/* Ocultar elementos de celular en pantallas más grandes */
+.mobile-field-selector-container,
+.mobile-tab-switcher-container,
+.mobile-map-tab-btn {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* --- AJUSTE GENERAL DEL BODY Y SHELL --- */
+  body {
+    font-size: 19px !important;
+  }
+  
+  .app-shell {
+    padding: 10px 10px 20px 10px !important; /* Normal bottom padding, no bottom bar */
+    gap: 12px !important;
+  }
+
+  /* --- ENCABEZADO ULTRA-COMPACTO --- */
+  .brand-block {
+    padding: 14px 16px !important;
+    background-image: none !important;
+    border-radius: var(--radius-lg) !important;
+  }
+
+  .brand-header-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .brand-inline {
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .brand-mark {
+    width: 54px !important;
+    height: 54px !important;
+    padding: 6px !important;
+    border-radius: 14px !important;
+  }
+
+  .eyebrow {
+    font-size: 13px !important;
+    margin: 0 !important;
+  }
+
+  .brand-copy h1,
+  .brand-copy .lede,
+  .lede {
+    display: none !important;
+  }
+
+  /* Ajustes en herramientas del Header */
+  .header-tools {
+    width: auto !important;
+  }
+
+  .header-actions {
+    display: flex !important;
+    gap: 6px !important;
+    align-items: center !important;
+  }
+
+  /* Botones de Cabecera en Móvil: solo íconos grandes e inequívocos */
+  .sun-mode-button,
+  .gear-button {
+    min-height: 56px !important;
+    width: 56px !important;
+    height: 56px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 16px !important;
+    font-size: 20px !important;
+  }
+
+  .sun-mode-button__label,
+  .gear-button__label {
+    display: none !important;
+  }
+
+  /* Ribbon de métricas: ocultar para optimizar pantalla */
+  .metric-ribbon {
+    display: none !important;
+  }
+
+  /* Ajustes de Panel de Claves */
+  .settings-dock {
+    width: 100% !important;
+    border-radius: 20px !important;
+    margin-top: 8px !important;
+  }
+
+  /* --- SELECTOR DE LOTE SUPERIOR PERMANENTE (CELULAR) --- */
+  .mobile-field-selector-container {
+    display: block !important;
+    position: relative !important;
+    margin-bottom: 4px !important;
+    z-index: 100 !important;
+  }
+
+  .mobile-field-trigger {
+    width: 100% !important;
+    min-height: 76px !important; /* Altura masiva */
+    padding: 14px 18px !important;
+    border-radius: 20px !important;
+    background: linear-gradient(180deg, #ffffff, #f7faf5) !important;
+    border: 2px solid var(--border-strong) !important;
+    box-shadow: var(--shadow-soft) !important;
+    text-align: left !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .mobile-field-trigger span {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: var(--accent-dark) !important;
+  }
+
+  .mobile-field-trigger strong {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--text-soft) !important;
+    margin-top: 3px !important;
+  }
+
+  /* Menú flotante de lotes en móvil */
+  .mobile-field-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 999 !important;
+    max-height: 320px !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+    border-radius: 24px !important;
+    border: 2px solid var(--border-strong) !important;
+    background: rgba(255, 255, 255, 0.99) !important;
+    box-shadow: var(--shadow-float) !important;
+  }
+
+  .floating-menu-row {
+    grid-template-columns: 1fr auto !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+    display: grid !important;
+  }
+
+  .floating-menu-select {
+    min-height: 64px !important;
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(50, 78, 43, 0.08) !important;
+    background: rgba(255, 255, 255, 0.84) !important;
+    cursor: pointer !important;
+  }
+
+  .floating-menu-select strong {
+    font-size: 16px !important;
+  }
+
+  .floating-menu-delete {
+    min-height: 64px !important;
+    min-width: 64px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 16px !important;
+    font-size: 16px !important;
+    border: 1px solid rgba(50, 78, 43, 0.08) !important;
+    background: rgba(255, 255, 255, 0.84) !important;
+    color: var(--danger) !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+
+  /* --- OCULTAMIENTO SELECTOR INTERNO DE SIDE-PANEL --- */
+  .side-panel-surface .side-panel-head {
+    display: none !important;
+  }
+
+  /* --- OCULTAMIENTO SELECTIVO POR PESTAÑAS --- */
+  .app-shell:not(.active-tab-map) .workspace-main {
+    display: none !important;
+  }
+
+  .app-shell.active-tab-map .side-panel {
+    display: none !important;
+  }
+
+  /* --- SECCIÓN 1: MAPA / LOTES --- */
+  .overview-strip {
+    grid-template-columns: 1fr !important; /* Stacked en celular */
+    gap: 10px !important;
+  }
+
+  .overview-card {
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+
+  .overview-card strong {
+    font-size: 1.4rem !important;
+  }
+
+  .leaflet-map {
+    min-height: 480px !important; /* Mapa más alto para interactuar cómodamente */
+    border-radius: var(--radius-lg) !important;
+  }
+
+  /* Zoom controls de Leaflet a la derecha y gigantes para fácil alcance del pulgar derecho */
+  .leaflet-top.leaflet-left {
+    left: auto !important;
+    right: 12px !important;
+    top: 12px !important;
+  }
+  .leaflet-control-zoom {
+    border: none !important;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+  }
+  .leaflet-control-zoom a {
+    width: 64px !important;
+    height: 64px !important;
+    line-height: 64px !important;
+    font-size: 26px !important;
+    border-radius: 16px !important;
+    margin-bottom: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    border: 2px solid var(--border-strong) !important;
+    box-shadow: var(--shadow-soft) !important;
+  }
+
+  /* Crop markers masivos y centrados en móviles */
+  .crop-marker-wrapper {
+    width: 48px !important;
+    height: 48px !important;
+    margin-left: -24px !important;
+    margin-top: -24px !important;
+  }
+  .crop-marker {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 26px !important;
+    border-radius: 14px !important;
+    box-shadow: var(--shadow-float) !important;
+    border: 2px solid var(--border-strong) !important;
+    background: rgba(255, 252, 244, 0.98) !important;
+  }
+  .crop-marker.selected {
+    transform: scale(1.1) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 6px rgba(78, 139, 57, 0.25) !important;
+  }
+  
+  /* Marcador en modo solar */
+  .sun-cell-marker-wrapper {
+    width: 96px !important;
+    height: 40px !important;
+    margin-left: -48px !important;
+    margin-top: -20px !important;
+  }
+  .sun-cell-marker {
+    width: 96px !important;
+    height: 40px !important;
+    font-size: 16px !important;
+    border-radius: 12px !important;
+    border-width: 3px !important;
+  }
+
+  /* Aumentar tamaño de controles de dibujo de Lotes */
+  .map-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .map-actions button {
+    min-height: 64px !important;
+    width: 100% !important;
+    font-size: 17px !important;
+    border-radius: 16px !important;
+  }
+
+  .draft-panel {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+
+  .draft-stats {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    display: grid !important;
+  }
+
+  .stat-pill {
+    min-height: 64px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 10px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Leyenda e instrucciones en celular */
+  .map-empty-overlay,
+  .map-legend {
+    position: static !important;
+    margin-top: 10px !important;
+    width: 100% !important;
+    border-radius: 16px !important;
+  }
+
+  .map-legend {
+    padding: 12px !important;
+  }
+
+  .map-insight-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    margin-top: 10px !important;
+  }
+
+  .map-insight-card {
+    min-height: 64px !important;
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+  }
+
+  /* --- SECCIÓN 2: PESTAÑAS MÓVILES SUPERIORES GLOBALES --- */
+  .mobile-tab-switcher-container {
+    display: block !important;
+    position: relative !important;
+    z-index: 99 !important;
+    margin-bottom: 14px !important;
+    width: 100% !important;
+  }
+
+  .tab-switcher.mobile-nav-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+    padding: 6px !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(50, 78, 43, 0.08) !important;
+    background: rgba(236, 242, 232, 0.95) !important;
+    box-shadow: var(--shadow-soft) !important;
+  }
+
+  /* Ocultar el switcher interno en la barra lateral en celular */
+  .side-panel .tab-switcher.tablet-nav-tabs {
+    display: none !important;
+  }
+
+  .tab-button {
+    min-height: 68px !important;
+    padding: 8px 4px !important;
+    border-radius: 16px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    line-height: 1.2 !important;
+    color: var(--text-soft) !important;
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+  }
+
+  .tab-button.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #5d9d46, #3e732f) !important;
+    box-shadow: 0 8px 18px rgba(63, 111, 48, 0.25) !important;
+  }
+
+  /* Highlight de la pestaña en modo sol */
+  .sun-mode .tab-switcher.mobile-nav-tabs {
+    background: #ffffff !important;
+    border: 3.5px solid #000000 !important;
+    padding: 6px !important;
+  }
+
+  .sun-mode .tab-button {
+    color: #000000 !important;
+    border: 2px solid transparent !important;
+  }
+
+  .sun-mode .tab-button.active {
+    background: #0052CC !important;
+    color: #ffffff !important;
+    border: 3.5px solid #000000 !important;
+  }
+
+  /* --- SECCIÓN 3: PANELES DE INFORMACIÓN --- */
+  .side-panel-surface {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .inspector-highlights {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .inspector-pill {
+    min-height: 64px !important;
+    padding: 10px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Formularios e Inputs masivos */
+  .text-input,
+  .select-input,
+  .textarea-input {
+    min-height: 64px !important;
+    padding: 16px 18px !important;
+    font-size: 18px !important;
+    border-radius: 16px !important;
+  }
+
+  .textarea-input {
+    min-height: 120px !important;
+  }
+
+  .field-label {
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* Botones de acción en paneles */
+  .button-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .button-row button,
+  .primary-button {
+    min-height: 64px !important;
+    width: 100% !important;
+    font-size: 17px !important;
+    border-radius: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  /* Grilla de resumen (Cards de clima y economía) */
+  .summary-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .summary-card {
+    min-height: 72px !important;
+    padding: 16px 18px !important;
+    border-radius: 18px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .summary-card span {
+    font-size: 14px !important;
+  }
+
+  .summary-card strong {
+    font-size: 20px !important;
+    margin-top: 0 !important;
+  }
+
+  /* Héroes de sección (Climate, Economics, Plans) */
+  .feature-hero {
+    padding: 20px !important;
+    border-radius: 20px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .feature-hero strong {
+    font-size: 32px !important;
+  }
+
+  .feature-hero-meta {
+    text-align: left !important;
+    border-left: none !important;
+    padding-left: 0 !important;
+    margin-top: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+
+  /* Acordeón y detalles en celular */
+  .accordion-panel summary {
+    min-height: 64px !important;
+    padding: 14px 16px !important;
+    font-size: 17px !important;
+    border-radius: 16px !important;
+  }
+
+  .cell-card {
+    grid-template-columns: 1fr !important;
+    padding: 16px !important;
+    border-radius: 16px !important;
+    gap: 12px !important;
+  }
+
+  .cell-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    text-align: left !important;
+  }
+
+  .cell-metrics span {
+    font-size: 13px !important;
+  }
+
+  /* Carrusel de Planes IA en celular */
+  .plan-carousel {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .carousel-button {
+    min-height: 64px !important;
+    width: 100% !important;
+    border-radius: 16px !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+  }
+
+  .plan-card {
+    padding: 20px !important;
+    border-radius: 20px !important;
+  }
+
+  .plan-title {
+    font-size: 22px !important;
+  }
+
+  .plan-justification {
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+  }
+
+  .plan-meta {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Status box */
+  .status-box {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+    padding: 14px 16px !important;
+    border-radius: 16px !important;
+    font-size: 14px !important;
+  }
+}
+
 
 

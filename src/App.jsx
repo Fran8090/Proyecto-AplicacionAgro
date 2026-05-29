@@ -72,7 +72,7 @@ function App() {
   const [selectedWeatherView, setSelectedWeatherView] = useState("blended");
   const [selectedCropKey, setSelectedCropKey] = useState(DEFAULT_CROP_KEY);
   const [selectedCellIds, setSelectedCellIds] = useState([]);
-  const [activeSideTab, setActiveSideTab] = useState("climate");
+  const [activeSideTab, setActiveSideTab] = useState(() => window.innerWidth < 768 ? "map" : "climate");
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [isFieldMenuOpen, setIsFieldMenuOpen] = useState(false);
   const [splashStage, setSplashStage] = useState("visible");
@@ -572,7 +572,7 @@ function App() {
         </div>
       ) : null}
 
-      <div className={`app-shell ${splashStage !== "hidden" ? "app-shell--behind-splash" : "app-shell--ready"} ${sunMode ? "sun-mode" : ""}`}>
+      <div className={`app-shell ${splashStage !== "hidden" ? "app-shell--behind-splash" : "app-shell--ready"} ${sunMode ? "sun-mode" : ""} active-tab-${activeSideTab}`}>
 
       {/* HEADER: compacto en tableta, completo en desktop */}
       <header className="app-header">
@@ -671,6 +671,72 @@ function App() {
         ) : null}
       </header>
 
+      {/* Selector de Lote para Celulares (Mobile only) */}
+      <div className="mobile-field-selector-container">
+        <p className="section-tag">🌾 Lote activo</p>
+        <button
+          className="side-panel-field-trigger mobile-field-trigger"
+          type="button"
+          onClick={() => setIsFieldMenuOpen((current) => !current)}
+        >
+          <span>{selectedField?.name ?? "Selecciona un lote"}</span>
+          <strong>{selectedField ? `${selectedField.hectares.toFixed(2)} ha · ${selectedFieldGrid.length} celdas` : "Tocar para elegir un lote"}</strong>
+        </button>
+        {isFieldMenuOpen ? (
+          <div className="floating-menu mobile-field-menu">
+            {fields.length === 0 ? (
+              <div className="floating-menu-empty">No hay lotes guardados aún.</div>
+            ) : (
+              fields.map((field) => (
+                <div key={field.id} className="floating-menu-row">
+                  <button className="floating-menu-select" type="button" onClick={() => handleSelectField(field.id)}>
+                    <strong>📍 {field.name}</strong>
+                    <span>{field.hectares.toFixed(2)} ha</span>
+                  </button>
+                  <button className="floating-menu-delete" type="button" onClick={() => handleDeleteField(field.id)}>
+                    🗑️ Borrar
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Barra de navegación de Pestañas para Celulares (Mobile only, arriba del todo) */}
+      <div className="mobile-tab-switcher-container">
+        <div className="tab-switcher mobile-nav-tabs">
+          <button
+            className={`tab-button ${activeSideTab === "map" ? "active" : ""}`}
+            type="button"
+            onClick={() => setActiveSideTab("map")}
+          >
+            🗺️ Mapa
+          </button>
+          <button
+            className={`tab-button ${activeSideTab === "climate" ? "active" : ""}`}
+            type="button"
+            onClick={() => setActiveSideTab("climate")}
+          >
+            🌤️ Clima
+          </button>
+          <button
+            className={`tab-button ${activeSideTab === "economics" ? "active" : ""}`}
+            type="button"
+            onClick={() => setActiveSideTab("economics")}
+          >
+            💰 Economía
+          </button>
+          <button
+            className={`tab-button ${activeSideTab === "plans" ? "active" : ""}`}
+            type="button"
+            onClick={() => setActiveSideTab("plans")}
+          >
+            🤖 Planes IA
+          </button>
+        </div>
+      </div>
+
       <div className="workspace-grid">
         <main className="workspace-main">
           <section className="overview-strip">
@@ -753,8 +819,15 @@ function App() {
               <span className="side-panel-badge">{selectedField ? `${selectedField.hectares.toFixed(2)} ha` : "Sin lote"}</span>
             </div>
 
-            {/* Pestañas de navegación — en tableta se convierten en barra inferior */}
+            {/* Pestañas de navegación — en tableta/celular se convierten en barra inferior */}
             <div className="tab-switcher tablet-nav-tabs">
+              <button
+                className={`tab-button mobile-map-tab-btn ${activeSideTab === "map" ? "active" : ""}`}
+                type="button"
+                onClick={() => setActiveSideTab("map")}
+              >
+                🗺️ Mapa
+              </button>
               <button
                 className={`tab-button ${activeSideTab === "climate" ? "active" : ""}`}
                 type="button"
